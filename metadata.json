@@ -1,0 +1,6 @@
+{
+  "name": "Personal Fight — Muay Thai Personal",
+  "description": "Treinamento personalizado de Muay Thai com acompanhamento individual no centro de treinamento ou a domicílio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
