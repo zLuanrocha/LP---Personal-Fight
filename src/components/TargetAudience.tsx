@@ -94,12 +94,17 @@ export function TargetAudience() {
     return () => window.removeEventListener('resize', updateWidth);
   }, []);
 
+  const isMobileStage = stageWidth < 460;
   const cardWidth = Math.round(
-    Math.min(234, Math.max(126, stageWidth * 0.44))
+    isMobileStage
+      ? Math.min(254, Math.max(176, stageWidth * 0.6))
+      : Math.min(312, Math.max(220, stageWidth * 0.56))
   );
   const cardHeight = Math.round((cardWidth * 4) / 3);
-  const radiusX = stageWidth * 0.42;
-  const radiusY = cardHeight * 0.14;
+  const maxSafeRadiusX =
+    Math.max(40, stageWidth / 2 - cardWidth * 0.325 - 3) / 0.745;
+  const radiusX = Math.min(stageWidth * 0.43, maxSafeRadiusX);
+  const radiusY = cardHeight * (isMobileStage ? 0.14 : 0.12);
   const stageHeight = Math.round(cardHeight + radiusY * 2 + 20);
 
   const applyWheelTransforms = useCallback(
@@ -481,7 +486,7 @@ export function TargetAudience() {
                   data-carousel-arrow="true"
                   onClick={() => handleStep('prev')}
                   aria-label="Foto anterior"
-                  className="absolute left-0 top-1/2 z-[120] flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#252525]/12 bg-white/90 text-[#252525] shadow-sm backdrop-blur-xs transition-colors duration-200 hover:border-[#A52A2A] hover:text-[#A52A2A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A52A2A] sm:left-1"
+                  className="absolute -left-1 top-1/2 z-[120] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#252525]/12 bg-white/90 text-[#252525] shadow-sm backdrop-blur-xs transition-colors duration-200 hover:border-[#A52A2A] hover:text-[#A52A2A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A52A2A] sm:left-1 sm:h-10 sm:w-10"
                 >
                   <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -491,7 +496,7 @@ export function TargetAudience() {
                   data-carousel-arrow="true"
                   onClick={() => handleStep('next')}
                   aria-label="Próxima foto"
-                  className="absolute right-0 top-1/2 z-[120] flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#252525]/12 bg-white/90 text-[#252525] shadow-sm backdrop-blur-xs transition-colors duration-200 hover:border-[#A52A2A] hover:text-[#A52A2A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A52A2A] sm:right-1"
+                  className="absolute -right-1 top-1/2 z-[120] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#252525]/12 bg-white/90 text-[#252525] shadow-sm backdrop-blur-xs transition-colors duration-200 hover:border-[#A52A2A] hover:text-[#A52A2A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A52A2A] sm:right-1 sm:h-10 sm:w-10"
                 >
                   <ChevronRight className="h-5 w-5" aria-hidden="true" />
                 </button>
