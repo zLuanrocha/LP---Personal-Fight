@@ -32,7 +32,7 @@ export interface AudiencePoint {
  * Espaços preparados para substituição posterior por fotografias reais de Luan Rocha.
  */
 export const HERO_MEDIA = {
-  image: '/assets/aistudio/Luan_Personal_5e2a51e1.jpg',
+  image: '/assets/aistudio/DSC00904.JPG',
   alt: 'Luan Rocha, instrutor de Muay Thai, segurando aparadores de treino',
 };
 
