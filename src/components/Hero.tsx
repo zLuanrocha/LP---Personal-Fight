@@ -1,30 +1,57 @@
 import {motion} from 'motion/react';
+import {useEffect, useState} from 'react';
 import {WHATSAPP_URL} from '../config/whatsapp';
 import {HERO_MEDIA} from '../data/content';
 import {ResilientImage} from './ResilientImage';
 import {WhatsAppIcon} from './WhatsAppIcon';
 
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 1024px)').matches
+      : true
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)');
+    const onChange = (event: MediaQueryListEvent) => {
+      setIsDesktop(event.matches);
+    };
+    setIsDesktop(media.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+
+  return isDesktop;
+}
+
 export function Hero() {
+  const isDesktop = useIsDesktop();
+
   return (
     <section
       id="inicio"
       className="relative overflow-hidden border-b border-white/10 bg-[#252525]"
     >
-      {/* Imagem de fundo no mobile para manter a seção compacta e visualmente integrada */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 lg:hidden"
-      >
-        <ResilientImage
-          src={HERO_MEDIA.image}
-          alt=""
-          loading="eager"
-          fetchPriority="high"
-          className="h-full w-full object-cover object-[50%_22%]"
-        />
-        <div className="absolute inset-0 bg-[#252525]/55" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#252525] via-[#252525]/70 via-45% to-[#252525]/40" />
-      </div>
+      {/* Imagem de fundo no mobile para manter a seção compacta e sem duplicação no DOM */}
+      {!isDesktop && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+        >
+          <ResilientImage
+            src={HERO_MEDIA.image}
+            alt=""
+            width={HERO_MEDIA.width}
+            height={HERO_MEDIA.height}
+            loading="eager"
+            fetchPriority="high"
+            className="h-full w-full object-cover object-[50%_22%]"
+          />
+          <div className="absolute inset-0 bg-[#252525]/55" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#252525] via-[#252525]/70 via-45% to-[#252525]/40" />
+        </div>
+      )}
 
       <div className="relative z-10 mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20 lg:py-20">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-8">
@@ -62,39 +89,43 @@ export function Hero() {
             </div>
           </motion.div>
 
-          <motion.div
-            initial={{opacity: 0, y: 12}}
-            animate={{opacity: 1, y: 0}}
-            transition={{duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1]}}
-            className="hidden lg:col-span-6 lg:flex lg:justify-end"
-          >
-            <div className="group relative aspect-[4/5] w-full max-w-[500px] overflow-hidden bg-[#252525]">
-              <ResilientImage
-                src={HERO_MEDIA.image}
-                alt={HERO_MEDIA.alt}
-                loading="eager"
-                fetchPriority="high"
-                className="h-full w-full object-cover object-[50%_26%] transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025] motion-reduce:group-hover:scale-100"
-              />
-              {/* Transição suave nas quatro bordas integrando a fotografia ao fundo grafite #252525 */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#252525] via-[#252525]/25 via-25% to-transparent"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#252525]/80 via-transparent via-22% to-transparent"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#252525] via-[#252525]/25 via-25% to-transparent"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#252525]/85 via-transparent via-22% to-transparent"
-              />
-            </div>
-          </motion.div>
+          {isDesktop && (
+            <motion.div
+              initial={{opacity: 0, y: 12}}
+              animate={{opacity: 1, y: 0}}
+              transition={{duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1]}}
+              className="flex justify-end lg:col-span-6"
+            >
+              <div className="group relative aspect-[4/5] w-full max-w-[500px] overflow-hidden bg-[#252525]">
+                <ResilientImage
+                  src={HERO_MEDIA.image}
+                  alt={HERO_MEDIA.alt}
+                  width={HERO_MEDIA.width}
+                  height={HERO_MEDIA.height}
+                  loading="eager"
+                  fetchPriority="high"
+                  className="h-full w-full object-cover object-[50%_26%] transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025] motion-reduce:group-hover:scale-100"
+                />
+                {/* Transição suave nas quatro bordas integrando a fotografia ao fundo grafite #252525 */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#252525] via-[#252525]/25 via-25% to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#252525]/80 via-transparent via-22% to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#252525] via-[#252525]/25 via-25% to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#252525]/85 via-transparent via-22% to-transparent"
+                />
+              </div>
+            </motion.div>
+          )}
         </div>
       </div>
     </section>

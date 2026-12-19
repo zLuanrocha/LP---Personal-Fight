@@ -28,6 +28,8 @@ export function Modalities() {
                 <ResilientImage
                   src={modality.image}
                   alt={modality.imageAlt}
+                  width={modality.width}
+                  height={modality.height}
                   className={`h-full w-full object-cover ${modality.imagePosition ?? 'object-center'} transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025] motion-reduce:group-hover:scale-100`}
                 />
               </div>

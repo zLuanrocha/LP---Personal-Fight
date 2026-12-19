@@ -40,9 +40,14 @@ export function TargetAudience() {
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [stageWidth, setStageWidth] = useState(520);
+  const [eagerIndices, setEagerIndices] = useState<Set<number>>(
+    () => new Set([0, 1, total - 1])
+  );
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const isNearViewportRef = useRef(false);
+  const preloadedUrlsRef = useRef<Set<string>>(new Set());
 
   const angleRef = useRef(0);
   const dwellElapsedRef = useRef(0);
@@ -94,6 +99,67 @@ export function TargetAudience() {
     return () => window.removeEventListener('resize', updateWidth);
   }, []);
 
+  const warmIndices = useCallback(
+    (centerIdx: number) => {
+      const candidates = [
+        (centerIdx - 2 + total) % total,
+        (centerIdx - 1 + total) % total,
+        centerIdx,
+        (centerIdx + 1) % total,
+        (centerIdx + 2) % total,
+      ];
+
+      setEagerIndices((prev) => {
+        let changed = false;
+        const next = new Set(prev);
+        for (const idx of candidates) {
+          if (!next.has(idx)) {
+            next.add(idx);
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+
+      for (const idx of candidates) {
+        const url = AUDIENCE_CAROUSEL[idx]?.image;
+        if (url && !preloadedUrlsRef.current.has(url)) {
+          preloadedUrlsRef.current.add(url);
+          const preloader = new Image();
+          preloader.decoding = 'async';
+          preloader.src = url;
+        }
+      }
+    },
+    [total]
+  );
+
+  useEffect(() => {
+    const node = stageRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        isNearViewportRef.current = entry.isIntersecting;
+        if (entry.isIntersecting) {
+          warmIndices(activeIndexRef.current);
+        }
+      },
+      {rootMargin: '350px 0px'}
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [warmIndices]);
+
+  useEffect(() => {
+    if (isNearViewportRef.current) {
+      warmIndices(activeIndex);
+    }
+  }, [activeIndex, warmIndices]);
+
   const isMobileStage = stageWidth < 460;
   const cardWidth = Math.round(
     isMobileStage
@@ -109,7 +175,7 @@ export function TargetAudience() {
 
   const applyWheelTransforms = useCallback(
     (currentAngle: number) => {
-      const visibilityCutoff = Math.PI / 2; // 90 deg -> strictly at most 3 cards inside (-90°, +90°)
+      const visibilityCutoff = step * 1.5; // strictly at most 3 cards inside (-1.5*step, +1.5*step) for any total
 
       for (let i = 0; i < total; i += 1) {
         const el = cardRefs.current[i];
@@ -128,23 +194,28 @@ export function TargetAudience() {
           continue;
         }
 
-        const cosTheta = Math.cos(theta); // 1 at 0°, 0.5 at ±60°, 0 at ±90°
-        const sinTheta = Math.sin(theta);
+        // Map [-1.5*step, +1.5*step] onto [-90°, +90°] so ±step always lands at ±60° (scale 0.65, opacity 0.80)
+        const normTheta = (theta / visibilityCutoff) * (Math.PI / 2);
+        const absNormTheta = Math.abs(normTheta);
+        const normStep = Math.PI / 3; // 60°
+        const cosTheta = Math.cos(normTheta); // 1 at 0°, 0.5 at ±step, 0 at cutoff
+        const sinTheta = Math.sin(normTheta);
 
-        // Curve inward slightly as cards recede past ±60° toward ±90°
+        // Curve inward slightly as cards recede past ±step toward cutoff
         const x = radiusX * sinTheta * (0.72 + 0.28 * cosTheta);
         const y = radiusY * cosTheta;
-        const z = (cosTheta - 0.5) * 220; // +110px front, 0px side (±60°), -110px rear (±90°)
+        const z = (cosTheta - 0.5) * 220; // +110px front, 0px side, -110px rear
 
-        // With perspective(1100px) + z: 1.00 front (0°), 0.65 secondary (±60°)
+        // With perspective(1100px) + z: 1.00 front, 0.65 secondary
         const scale = 0.4 + 0.5 * cosTheta;
         const rotateY = -sinTheta * 20;
 
         let opacity: number;
-        if (absTheta <= step) {
-          opacity = 0.6 + 0.4 * cosTheta; // 1.00 at front (0°), 0.80 at secondary (±60°)
+        if (absNormTheta <= normStep) {
+          opacity = 0.6 + 0.4 * cosTheta; // 1.00 at front, 0.80 at secondary
         } else {
-          const fadeProgress = (absTheta - step) / (visibilityCutoff - step);
+          const fadeProgress =
+            (absNormTheta - normStep) / (Math.PI / 2 - normStep);
           opacity = 0.8 * Math.pow(Math.max(0, 1 - fadeProgress), 1.4);
         }
 
@@ -239,6 +310,7 @@ export function TargetAudience() {
 
   const rotateToIndex = useCallback(
     (targetIdx: number, directionHint?: 'next' | 'prev') => {
+      warmIndices(targetIdx);
       const twoPi = Math.PI * 2;
       const current = angleRef.current;
       let targetAngle: number;
@@ -265,7 +337,7 @@ export function TargetAudience() {
         easing: 'out',
       };
     },
-    [shouldReduceMotion, step]
+    [shouldReduceMotion, step, warmIndices]
   );
 
   const handleStep = useCallback(
@@ -283,6 +355,7 @@ export function TargetAudience() {
       return;
     }
 
+    warmIndices(activeIndexRef.current);
     snapRef.current = null;
     dragRef.current = {
       active: true,
@@ -472,7 +545,9 @@ export function TargetAudience() {
                       <ResilientImage
                         src={photo.image}
                         alt={photo.alt}
-                        loading="eager"
+                        width={photo.width}
+                        height={photo.height}
+                        loading={eagerIndices.has(idx) ? 'eager' : 'lazy'}
                         className={`pointer-events-none h-full w-full select-none object-cover ${
                           photo.imagePosition ?? 'object-center'
                         }`}

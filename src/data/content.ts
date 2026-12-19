@@ -6,6 +6,8 @@ export interface ModalityItem {
   image: string;
   imageAlt: string;
   imagePosition?: string;
+  width: number;
+  height: number;
 }
 
 export interface FaqItem {
@@ -32,8 +34,10 @@ export interface AudiencePoint {
  * Espaços preparados para substituição posterior por fotografias reais de Luan Rocha.
  */
 export const HERO_MEDIA = {
-  image: '/assets/aistudio/DSC00904.JPG',
+  image: '/assets/aistudio/DSC00904.webp',
   alt: 'Luan Rocha, instrutor de Muay Thai, segurando aparadores de treino',
+  width: 900,
+  height: 1347,
 };
 
 export const MODALITIES: ModalityItem[] = [
@@ -43,10 +47,12 @@ export const MODALITIES: ModalityItem[] = [
     title: 'Personal Individual',
     description:
       'Um acompanhamento próximo, com exercícios e técnicas adaptados ao seu nível, objetivos e evolução.',
-    image: '/assets/aistudio/Personal_Individual.1_a9398532.png',
+    image: '/assets/aistudio/Personal_Individual.1_a9398532.webp',
     imageAlt:
       'Luan Rocha orientando aluna em treino individual de Muay Thai com chute nos aparadores',
     imagePosition: 'object-[50%_35%]',
+    width: 650,
+    height: 650,
   },
   {
     id: 'treinamento-domicilio',
@@ -54,10 +60,12 @@ export const MODALITIES: ModalityItem[] = [
     title: 'Treinamento a Domicílio',
     description:
       'Você não precisa adaptar toda a sua rotina para treinar. Levamos o treinamento até você, com praticidade e acompanhamento individual.',
-    image: '/assets/aistudio/Treinamento_a_Domicilio_f887cd5b.png',
+    image: '/assets/aistudio/Treinamento_a_Domicilio_f887cd5b.webp',
     imageAlt:
       'Aula particular de Muay Thai a domicílio com Luan Rocha segurando aparadores para aluna',
     imagePosition: 'object-[50%_26%]',
+    width: 477,
+    height: 539,
   },
   {
     id: 'treinamento-ct',
@@ -65,10 +73,12 @@ export const MODALITIES: ModalityItem[] = [
     title: 'Treinamento no CT',
     description:
       'Um ambiente preparado para você desenvolver sua técnica, ganhar confiança e aproveitar cada sessão.',
-    image: '/assets/aistudio/Treinamento_no_CT_370ecf3d.png',
+    image: '/assets/aistudio/Treinamento_no_CT_370ecf3d.webp',
     imageAlt:
       'Treinamento personalizado de Muay Thai no centro de treinamento com manoplas e aparadores',
     imagePosition: 'object-[50%_25%]',
+    width: 650,
+    height: 431,
   },
 ];
 
@@ -164,44 +174,66 @@ export interface AudiencePhoto {
   image: string;
   alt: string;
   imagePosition?: string;
+  width: number;
+  height: number;
 }
 
 export const AUDIENCE_CAROUSEL: AudiencePhoto[] = [
   {
     id: 'instrutor-chute-saco',
-    image: '/assets/aistudio/photo_4983443789435309477_y_a71989da.jpg',
+    image: '/assets/aistudio/photo_4983443789435309477_y_a71989da.webp',
     alt: 'Luan Rocha executando chute alto no saco de pancadas durante treino de Muay Thai',
     imagePosition: 'object-[50%_40%]',
+    width: 650,
+    height: 870,
   },
   {
     id: 'treino-aparadores-ct',
-    image: '/assets/aistudio/Screenshot_1_435344df.png',
+    image: '/assets/aistudio/Screenshot_1_435344df.webp',
     alt: 'Treinamento de chutes nos aparadores com acompanhamento técnico no centro de treinamento',
     imagePosition: 'object-[50%_35%]',
+    width: 601,
+    height: 810,
   },
   {
     id: 'treino-domicilio-externo',
-    image: '/assets/aistudio/Screenshot_6_456c573d.png',
+    image: '/assets/aistudio/Screenshot_6_456c573d.webp',
     alt: 'Luan Rocha conduzindo treinamento individual de Muay Thai em área externa residencial',
     imagePosition: 'object-[50%_30%]',
+    width: 599,
+    height: 636,
   },
   {
     id: 'treino-manoplas-ct',
-    image: '/assets/aistudio/Treinamento_no_CT_370ecf3d.png',
+    image: '/assets/aistudio/Treinamento_no_CT_370ecf3d.webp',
     alt: 'Sessão prática de Muay Thai com foco em técnica e movimentação no CT',
     imagePosition: 'object-[42%_25%]',
+    width: 650,
+    height: 431,
   },
   {
     id: 'chute-saco-tatame',
-    image: '/assets/aistudio/Screenshot_13_a4b4ccd6.png',
+    image: '/assets/aistudio/Screenshot_13_a4b4ccd6.webp',
     alt: 'Chute lateral no saco de pancadas em treino técnico de Muay Thai',
     imagePosition: 'object-[50%_35%]',
+    width: 650,
+    height: 1004,
   },
   {
     id: 'chute-alto-personal',
-    image: '/assets/aistudio/Personal_Individual.1_a9398532.png',
+    image: '/assets/aistudio/Personal_Individual.1_a9398532.webp',
     alt: 'Aluna executando chute alto nos aparadores segurados por Luan Rocha',
     imagePosition: 'object-[50%_35%]',
+    width: 650,
+    height: 650,
+  },
+  {
+    id: 'manopla-ar-livre-entardecer',
+    image: '/assets/aistudio/Screenshot_8_28a1e17b.webp',
+    alt: 'Luan Rocha segurando manoplas em treino ao ar livre ao entardecer com aluna',
+    imagePosition: 'object-[50%_38%]',
+    width: 551,
+    height: 848,
   },
 ];
 
