@@ -33,7 +33,7 @@ export function FaqAccordion() {
 
           <div className="lg:col-span-8">
             <div className="divide-y divide-[#252525]/12 border-y border-[#252525]/12">
-              {FAQ_ITEMS.map((item, idx) => {
+              {FAQ_ITEMS.map((item) => {
                 const isOpen = openId === item.id;
                 const buttonId = `faq-trigger-${item.id}`;
                 const panelId = `faq-panel-${item.id}`;
@@ -49,13 +49,8 @@ export function FaqAccordion() {
                         onClick={() => toggleItem(item.id)}
                         className="flex min-h-[58px] w-full items-center justify-between gap-3 sm:gap-4 py-4 sm:py-5 text-left transition-colors duration-200 hover:text-[#252525] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A52A2A]"
                       >
-                        <span className="flex items-baseline gap-3 sm:gap-3.5 pr-1 sm:pr-2">
-                          <span className="font-mono text-xs font-medium text-[#A52A2A] tabular-nums shrink-0">
-                            0{idx + 1}.
-                          </span>
-                          <span className="font-heading text-[15px] sm:text-lg font-semibold text-[#252525]">
-                            {item.question}
-                          </span>
+                        <span className="pr-1 sm:pr-2 font-heading text-[15px] sm:text-lg font-semibold text-[#252525]">
+                          {item.question}
                         </span>
                         <ChevronDown
                           aria-hidden="true"
@@ -83,7 +78,7 @@ export function FaqAccordion() {
                           }}
                           className="overflow-hidden"
                         >
-                          <p className="pb-5 sm:pb-6 pl-7 sm:pl-9 pr-2 sm:pr-4 text-sm font-normal leading-relaxed text-[#666666] sm:text-[15px]">
+                          <p className="pb-5 sm:pb-6 pr-2 sm:pr-4 text-sm font-normal leading-relaxed text-[#666666] sm:text-[15px]">
                             {item.answer}
                           </p>
                         </motion.div>
